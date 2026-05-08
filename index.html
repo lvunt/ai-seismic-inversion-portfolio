@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 地震速度反演辅助分析平台产品方案</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #eef4f7;
+      --ink: #17212b;
+      --muted: #64717f;
+      --line: #dce5eb;
+      --blue: #1967d2;
+      --teal: #0f8b8d;
+      --green: #2c8f5b;
+      --amber: #d98b10;
+      --red: #c44d58;
+      --shadow: 0 14px 32px rgba(28, 45, 60, 0.08);
+      --radius: 8px;
+      --nav-h: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-h) + 22px);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(15, 139, 141, 0.08), transparent 360px),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: var(--nav-h);
+      background: rgba(246, 248, 251, 0.88);
+      border-bottom: 1px solid rgba(220, 229, 235, 0.9);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(25, 103, 210, 0.95), rgba(15, 139, 141, 0.95)),
+        #1967d2;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(25, 103, 210, 0.22);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      top: 15px;
+      height: 2px;
+      background: #fff;
+      box-shadow: 0 -6px 0 rgba(255, 255, 255, 0.78), 0 6px 0 rgba(255, 255, 255, 0.78);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      padding: 8px 10px;
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--blue);
+      background: rgba(25, 103, 210, 0.08);
+    }
+
+    main {
+      padding-top: var(--nav-h);
+    }
+
+    .hero {
+      min-height: 620px;
+      display: grid;
+      align-items: center;
+      padding: 70px 0 56px;
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.62)),
+        radial-gradient(circle at 78% 22%, rgba(25, 103, 210, 0.13), transparent 34%),
+        radial-gradient(circle at 82% 78%, rgba(15, 139, 141, 0.13), transparent 32%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--teal);
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 60px);
+      max-width: 760px;
+    }
+
+    h2 {
+      font-size: clamp(25px, 3vw, 36px);
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      margin: 18px 0 14px;
+      color: #354251;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .hero-desc {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .tag {
+      padding: 7px 11px;
+      border: 1px solid rgba(25, 103, 210, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #294a72;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .role-card,
+    .info-note,
+    .portfolio-note {
+      border: 1px solid rgba(25, 103, 210, 0.16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      color: #354251;
+    }
+
+    .role-card {
+      margin-top: 22px;
+      padding: 14px 16px;
+      max-width: 780px;
+      box-shadow: 0 8px 20px rgba(28, 45, 60, 0.04);
+    }
+
+    .role-card strong,
+    .info-note strong,
+    .portfolio-note strong {
+      color: #20364d;
+    }
+
+    .info-note {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      padding: 13px 15px;
+      background: #f2f7fb;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .info-note::before {
+      content: "说明";
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(25, 103, 210, 0.1);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .term-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(15, 139, 141, 0.18);
+      border-radius: 8px;
+      background: rgba(239, 247, 244, 0.82);
+      color: #245c41;
+      font-size: 13px;
+    }
+
+    .hero-panel {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(220, 229, 235, 0.95);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .product-map {
+      display: grid;
+      gap: 12px;
+    }
+
+    .map-node {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .map-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 800;
+      background: var(--blue);
+    }
+
+    .map-node:nth-child(2) .map-icon {
+      background: var(--teal);
+    }
+
+    .map-node:nth-child(3) .map-icon {
+      background: var(--green);
+    }
+
+    .map-node:nth-child(4) .map-icon {
+      background: var(--amber);
+    }
+
+    .map-title {
+      font-weight: 760;
+    }
+
+    .map-text {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    section {
+      padding: 76px 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+      align-items: flex-end;
+      margin-bottom: 28px;
+    }
+
+    .section-head p {
+      max-width: 650px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(28, 45, 60, 0.04);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(25, 103, 210, 0.25);
+      box-shadow: var(--shadow);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      background: rgba(25, 103, 210, 0.09);
+      color: var(--blue);
+      font-weight: 850;
+    }
+
+    .background-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .note-block {
+      background: #10233b;
+      color: #f5fbff;
+      border-radius: 8px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .note-block p,
+    .note-block li {
+      color: rgba(245, 251, 255, 0.82);
+    }
+
+    .note-block ul,
+    .mvp-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .pain-table {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pain-row {
+      display: grid;
+      grid-template-columns: 0.9fr 1.2fr 1fr;
+      gap: 1px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--line);
+    }
+
+    .pain-row > div {
+      background: var(--surface);
+      padding: 16px;
+    }
+
+    .pain-row.header > div {
+      background: #eaf1f8;
+      color: #20364d;
+      font-weight: 800;
+    }
+
+    .positioning {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .positioning .callout {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        linear-gradient(145deg, rgba(25, 103, 210, 0.94), rgba(15, 139, 141, 0.94));
+      color: #fff;
+      border-radius: 8px;
+      padding: 28px;
+    }
+
+    .callout strong {
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .callout span {
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .value-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .value-item {
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      counter-reset: step;
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 136px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .flow-step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      background: rgba(15, 139, 141, 0.12);
+      color: var(--teal);
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    .flow-step::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -15px;
+      color: var(--teal);
+      font-weight: 900;
+    }
+
+    .flow-step:nth-child(4)::after,
+    .flow-step:last-child::after {
+      display: none;
+    }
+
+    .flow-step strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .demo-wrap {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .velocity-panels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .result-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+
+    .result-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 780;
+    }
+
+    .scale-note {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .model-img {
+      position: relative;
+      height: 220px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(23, 33, 43, 0.08);
+      background:
+        linear-gradient(165deg, rgba(29, 82, 154, 0.95) 0%, rgba(44, 143, 91, 0.82) 36%, rgba(238, 178, 75, 0.8) 68%, rgba(189, 67, 73, 0.88) 100%);
+    }
+
+    .model-img.prediction {
+      background:
+        linear-gradient(165deg, rgba(31, 84, 151, 0.95) 0%, rgba(44, 143, 91, 0.78) 38%, rgba(238, 178, 75, 0.76) 70%, rgba(188, 72, 77, 0.84) 100%);
+    }
+
+    .model-img.error {
+      background:
+        radial-gradient(circle at 34% 28%, rgba(196, 77, 88, 0.86), transparent 18%),
+        radial-gradient(circle at 66% 62%, rgba(217, 139, 16, 0.72), transparent 22%),
+        linear-gradient(165deg, rgba(238, 244, 247, 0.92), rgba(61, 121, 180, 0.72));
+    }
+
+    .model-img::before,
+    .model-img::after {
+      content: "";
+      position: absolute;
+      left: -12%;
+      width: 124%;
+      height: 52px;
+      border-radius: 50%;
+      border-top: 5px solid rgba(255, 255, 255, 0.52);
+      transform: rotate(-7deg);
+    }
+
+    .model-img::before {
+      top: 58px;
+    }
+
+    .model-img::after {
+      top: 122px;
+      border-top-color: rgba(255, 255, 255, 0.36);
+      transform: rotate(5deg);
+    }
+
+    .model-img.error::before,
+    .model-img.error::after {
+      border-top-color: rgba(23, 33, 43, 0.16);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend-bar {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d529a, #2c8f5b, #eeb24b, #bd4349);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--blue);
+      font-size: 24px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meaning-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .meaning-table th,
+    .meaning-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .meaning-table th {
+      background: #eaf1f8;
+      color: #20364d;
+    }
+
+    .meaning-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+    }
+
+    .mvp-box {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .prd-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .prd-meta-item {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .prd-meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .prd-meta-item strong {
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .requirement-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .requirement-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(28, 45, 60, 0.04);
+    }
+
+    .requirement-card h3 {
+      color: #20364d;
+    }
+
+    .requirement-card dl {
+      margin: 0;
+      display: grid;
+      gap: 9px;
+    }
+
+    .requirement-card div {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .requirement-card dt {
+      display: inline;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .requirement-card dd {
+      display: inline;
+      margin: 0;
+    }
+
+    .mvp-goal {
+      display: grid;
+      place-items: center;
+      padding: 26px;
+      border-radius: 8px;
+      background: #eff7f4;
+      border: 1px solid rgba(44, 143, 91, 0.22);
+    }
+
+    .mvp-goal p {
+      margin: 0;
+      color: #245c41;
+      font-size: 20px;
+      font-weight: 760;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 24px;
+      height: 2px;
+      background: var(--line);
+    }
+
+    .milestone {
+      position: relative;
+      padding: 0 12px;
+    }
+
+    .dot {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border-radius: 8px;
+      background: #fff;
+      border: 2px solid var(--teal);
+      color: var(--teal);
+      font-weight: 850;
+      position: relative;
+      z-index: 1;
+    }
+
+    .milestone-card {
+      min-height: 168px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .script-box {
+      background: #10233b;
+      color: #f6fbff;
+      border-radius: 8px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .script-box p {
+      margin: 0;
+      color: rgba(246, 251, 255, 0.88);
+      font-size: 17px;
+    }
+
+    .footer {
+      padding: 28px 0 42px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .portfolio-note {
+      margin: 24px auto 0;
+      padding: 16px 18px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(25, 103, 210, 0.28);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .back-top.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 520ms ease, transform 520ms ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .container {
+        width: min(100% - 28px, 900px);
+      }
+
+      .topbar {
+        height: auto;
+      }
+
+      .nav {
+        min-height: var(--nav-h);
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 0;
+        gap: 10px;
+      }
+
+      main {
+        padding-top: 118px;
+      }
+
+      html {
+        scroll-padding-top: 132px;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 46px 0;
+      }
+
+      .hero-grid,
+      .positioning,
+      .note-block,
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid,
+      .feature-grid,
+      .background-list,
+      .velocity-panels,
+      .metric-grid,
+      .value-grid,
+      .prd-meta,
+      .requirement-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow-step:nth-child(2)::after,
+      .flow-step:nth-child(6)::after {
+        display: none;
+      }
+
+      .flow-step:nth-child(4)::after {
+        display: block;
+      }
+
+      .timeline {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .timeline::before {
+        display: none;
+      }
+
+      .milestone {
+        padding: 0;
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        width: min(100% - 24px, 620px);
+      }
+
+      section {
+        padding: 54px 0;
+      }
+
+      .section-head {
+        display: block;
+      }
+
+      .card-grid,
+      .feature-grid,
+      .background-list,
+      .velocity-panels,
+      .metric-grid,
+      .value-grid,
+      .prd-meta,
+      .requirement-grid,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-panel {
+        padding: 14px;
+      }
+
+      .pain-row,
+      .pain-row.header {
+        grid-template-columns: 1fr;
+      }
+
+      .pain-row.header {
+        display: none;
+      }
+
+      .pain-row > div::before {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--blue);
+        font-weight: 800;
+        font-size: 13px;
+      }
+
+      .pain-row > div:nth-child(1)::before {
+        content: "痛点";
+      }
+
+      .pain-row > div:nth-child(2)::before {
+        content: "表现";
+      }
+
+      .pain-row > div:nth-child(3)::before {
+        content: "产品机会";
+      }
+
+      .flow-step::after {
+        display: none;
+      }
+
+      .model-img {
+        height: 190px;
+      }
+
+      .meaning-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav container" aria-label="页面导航">
+      <a class="brand" href="#top" aria-label="返回顶部">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AI 速度反演产品方案</span>
+      </a>
+      <div class="nav-links">
+        <a href="#background">背景</a>
+        <a href="#users">用户</a>
+        <a href="#pain">痛点</a>
+        <a href="#positioning">定位</a>
+        <a href="#features">功能</a>
+        <a href="#flow">流程</a>
+        <a href="#demo">结果</a>
+        <a href="#metrics">指标</a>
+        <a href="#mvp">MVP</a>
+        <a href="#roadmap">路线图</a>
+        <a href="#prd">PRD</a>
+        <a href="#pitch">话术</a>
+        <a href="#compete">竞品分析</a>
+        <a href="#skills">能力</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="eyebrow">AI 产品经理实习作品集</div>
+          <h1>AI 地震速度反演辅助分析平台</h1>
+          <p class="hero-subtitle">面向地球物理速度建模场景的 AI 辅助分析工具</p>
+          <p class="hero-desc">
+            将深度学习地震反演模型封装为可交互的产品流程，帮助用户完成地震数据输入、模型推理、速度模型可视化、误差评估与多模型对比。
+          </p>
+          <div class="role-card">
+            <strong>我的角色：</strong>基于 AI 地震反演项目经历，完成用户痛点分析、功能模块拆解、核心流程设计、指标体系整理与作品集页面搭建。
+          </div>
+          <div class="tags" aria-label="项目标签">
+            <span class="tag">AI 产品</span>
+            <span class="tag">地球物理</span>
+            <span class="tag">速度反演</span>
+            <span class="tag">结果可视化</span>
+            <span class="tag">模型评估</span>
+          </div>
+        </div>
+
+        <div class="hero-panel reveal" aria-label="产品中间层示意">
+          <div class="product-map">
+            <div class="map-node">
+              <div class="map-icon">01</div>
+              <div>
+                <div class="map-title">地震数据</div>
+                <div class="map-text">地震记录、样本编号、真实速度模型</div>
+              </div>
+            </div>
+            <div class="map-node">
+              <div class="map-icon">02</div>
+              <div>
+                <div class="map-title">AI 模型</div>
+                <div class="map-text">CNN、Transformer、TF+FWI 等模型版本</div>
+              </div>
+            </div>
+            <div class="map-node">
+              <div class="map-icon">03</div>
+              <div>
+                <div class="map-title">可视化与评估</div>
+                <div class="map-text">三联图、统一色标、误差指标、耗时统计</div>
+              </div>
+            </div>
+            <div class="map-node">
+              <div class="map-icon">04</div>
+              <div>
+                <div class="map-title">专业解释</div>
+                <div class="map-text">辅助专家判断，沉淀可复用的分析结果</div>
+              </div>
+            </div>
+          </div>
+          <div class="term-note">
+            <strong>TF+FWI：</strong>指 AI 初始预测结果与传统物理反演方法结合，用于后续精细优化。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="background" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">项目背景</div>
+            <h2>从算法实验走向可理解的产品流程</h2>
+          </div>
+          <p>本作品集关注 AI 在地球物理速度建模中的产品化表达：明确输入输出、能力边界、评估指标和用户使用路径。</p>
+        </div>
+        <div class="background-list">
+          <div class="card">
+            <div class="icon-box">基</div>
+            <h3>速度模型是解释基础</h3>
+            <p>地震速度模型是资源勘查、地下结构成像和地质解释的重要基础，直接影响后续成像与解释质量。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">FWI</div>
+            <h3>传统方法成本较高</h3>
+            <p>全波形反演 FWI 精度较高，但通常需要多次正演模拟和迭代优化，对初始模型与参数设置较敏感。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">AI</div>
+            <h3>深度学习提供辅助预测</h3>
+            <p>深度学习方法可以从地震记录中预测速度模型，为初步速度建模和实验对比提供更快的辅助方案。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">辅</div>
+            <h3>定位为辅助而非替代</h3>
+            <p>本方案不把 AI 结果直接等同于专业结论，而是帮助用户更高效地理解、评估和对比反演结果。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="users" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">目标用户</div>
+            <h2>围绕速度建模链路中的四类使用者</h2>
+          </div>
+          <p>用户共同需求不是“看一个模型分数”，而是快速理解反演结果是否可用、哪里可信、哪里需要进一步分析。</p>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <div class="icon-box">研</div>
+            <h3>地球物理研究人员</h3>
+            <p>需要快速验证 AI 反演模型效果，并复用可视化和评估流程。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">释</div>
+            <h3>地震资料解释人员</h3>
+            <p>需要结合速度结构图和误差分布，辅助判断地下结构特征。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">勘</div>
+            <h3>资源勘查技术人员</h3>
+            <p>需要提升初步速度建模效率，降低重复处理和整理成本。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">校</div>
+            <h3>高校/科研团队</h3>
+            <p>需要统一管理实验数据、模型结果、对比图和指标表。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pain" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">用户痛点</div>
+            <h2>把痛点转化为可落地的产品机会</h2>
+          </div>
+          <p>产品机会来自对实际工作流的拆解：哪里重复、哪里容易误判、哪里需要统一管理。</p>
+        </div>
+        <div class="pain-table">
+          <div class="pain-row header">
+            <div>痛点</div>
+            <div>表现</div>
+            <div>产品机会</div>
+          </div>
+          <div class="pain-row">
+            <div><strong>传统 FWI 计算成本高</strong></div>
+            <div>需要多次正演模拟和迭代优化，实验周期较长。</div>
+            <div>用 AI 模型提供快速初步预测，作为后续分析入口。</div>
+          </div>
+          <div class="pain-row">
+            <div><strong>初始模型依赖强</strong></div>
+            <div>初始速度模型不合理会影响反演结果稳定性。</div>
+            <div>将 AI 结果作为辅助参考，帮助用户形成初始判断。</div>
+          </div>
+          <div class="pain-row">
+            <div><strong>结果分析繁琐</strong></div>
+            <div>需要手动生成预测图、误差图和指标表。</div>
+            <div>平台自动生成可视化与评估结果，减少整理成本。</div>
+          </div>
+          <div class="pain-row">
+            <div><strong>多模型对比困难</strong></div>
+            <div>不同模型版本、样本和结果图分散在多个文件夹中。</div>
+            <div>统一管理模型版本与评价指标，支持横向对比。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="positioning" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">产品定位</div>
+            <h2>连接地震数据、AI 模型与专业解释的中间层</h2>
+          </div>
+        </div>
+        <div class="positioning">
+          <div class="callout">
+            <strong>不是自动替代专家的黑箱系统</strong>
+            <span>而是面向速度建模场景的 AI 辅助分析平台。</span>
+          </div>
+          <div class="value-list">
+            <div class="value-item">
+              <h3>核心价值</h3>
+              <p>降低实验整理成本，提高结果分析效率，辅助专业判断。</p>
+            </div>
+            <div class="value-item">
+              <h3>产品角色</h3>
+              <p>连接“地震数据—AI 模型—可视化结果—专业解释”，让模型输出更容易被理解和评估。</p>
+            </div>
+            <div class="value-item">
+              <h3>能力边界</h3>
+              <p>AI 预测结果用于辅助分析，最终解释仍需要结合地质背景、采集条件和专家经验。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">核心功能模块</div>
+            <h2>把算法推理包装成可操作、可评估、可复用的工具</h2>
+          </div>
+          <p>功能设计优先服务面试中的产品表达：输入是什么、输出是什么、用户如何判断结果质量。</p>
+        </div>
+        <div class="card-grid feature-grid">
+          <div class="card">
+            <div class="icon-box">01</div>
+            <h3>数据管理</h3>
+            <p>上传地震记录、速度模型、样本编号，支持数据预览和基础信息检查。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">02</div>
+            <h3>模型推理</h3>
+            <p>选择 CNN、Transformer、TF+FWI 等模型版本，生成预测速度模型。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">03</div>
+            <h3>结果可视化</h3>
+            <p>展示 GT / Prediction / Error 三联图，支持统一色标以降低视觉误判。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">04</div>
+            <h3>指标评估</h3>
+            <p>输出 MAE、MSE、RMSE、SSIM、推理耗时等指标，便于快速判断。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">05</div>
+            <h3>多模型对比</h3>
+            <p>对比不同模型或不同训练版本的结果，沉淀模型选择依据。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">06</div>
+            <h3>报告导出</h3>
+            <p>导出结果图、指标表和简要评估报告，方便组会、复盘和面试展示。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">核心使用流程</div>
+            <h2>从样本上传到评估报告的闭环</h2>
+          </div>
+        </div>
+        <div class="flow" aria-label="核心使用流程">
+          <div class="flow-step">
+            <strong>上传地震数据</strong>
+            <span>导入地震记录、样本编号和可选 GT 数据。</span>
+          </div>
+          <div class="flow-step">
+            <strong>格式校验与预处理</strong>
+            <span>检查维度、缺失、范围和基础元信息。</span>
+          </div>
+          <div class="flow-step">
+            <strong>选择模型版本</strong>
+            <span>选择 CNN、Transformer 或 TF+FWI 版本。</span>
+          </div>
+          <div class="flow-step">
+            <strong>速度反演推理</strong>
+            <span>AI 模型生成预测速度模型。</span>
+          </div>
+          <div class="flow-step">
+            <strong>生成预测结果</strong>
+            <span>将模型输出转化为可视化矩阵和元数据。</span>
+          </div>
+          <div class="flow-step">
+            <strong>展示三联图</strong>
+            <span>GT、Prediction、Error 使用统一展示规范。</span>
+          </div>
+          <div class="flow-step">
+            <strong>输出评估指标</strong>
+            <span>计算 MAE、MSE、RMSE、SSIM 等指标。</span>
+          </div>
+          <div class="flow-step">
+            <strong>导出结果报告</strong>
+            <span>生成结果图、指标表和简要评估结论。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">模拟结果展示</div>
+            <h2>三联图让模型输出更容易被理解</h2>
+          </div>
+          <p>这里使用 CSS 模拟速度模型图，不依赖外部图片，重点展示产品界面中的信息组织方式。</p>
+        </div>
+        <div class="demo-wrap">
+          <div class="velocity-panels">
+            <div class="result-panel">
+              <div class="result-title">
+                <span>GT 真实速度模型</span>
+                <span class="scale-note">统一色标</span>
+              </div>
+              <div class="model-img" aria-label="GT 真实速度模型模拟图"></div>
+            </div>
+            <div class="result-panel">
+              <div class="result-title">
+                <span>Prediction 预测速度模型</span>
+                <span class="scale-note">统一色标</span>
+              </div>
+              <div class="model-img prediction" aria-label="Prediction 预测速度模型模拟图"></div>
+            </div>
+            <div class="result-panel">
+              <div class="result-title">
+                <span>Error 误差图</span>
+                <span class="scale-note">误差强弱</span>
+              </div>
+              <div class="model-img error" aria-label="Error 误差图模拟图"></div>
+            </div>
+          </div>
+          <div class="legend">
+            <span>低速</span>
+            <span class="legend-bar" aria-hidden="true"></span>
+            <span>高速</span>
+          </div>
+          <p style="margin:14px 0 0;color:var(--muted);">
+            统一色标有助于避免因显示尺度不同造成模型效果误判，使用户更公平地比较真实速度模型与预测速度模型。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="metrics" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">评估指标</div>
+            <h2>用指标说明模型结果是否“可用、可比、可交付”</h2>
+          </div>
+        </div>
+        <div class="info-note">
+          以下指标为产品展示用模拟数据，用于说明评估方式，不代表真实线上产品表现。
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <strong>82.6 m/s</strong>
+            <span>MAE</span>
+          </div>
+          <div class="metric">
+            <strong>126.4 m/s</strong>
+            <span>RMSE</span>
+          </div>
+          <div class="metric">
+            <strong>0.914</strong>
+            <span>SSIM</span>
+          </div>
+          <div class="metric">
+            <strong>0.8 s</strong>
+            <span>单样本推理耗时</span>
+          </div>
+          <div class="metric">
+            <strong>3 s</strong>
+            <span>报告生成时间</span>
+          </div>
+        </div>
+        <table class="meaning-table">
+          <thead>
+            <tr>
+              <th>指标</th>
+              <th>产品意义</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MAE / RMSE</td>
+              <td>衡量预测速度与真实速度的数值误差，帮助用户判断整体偏差和较大误差是否可接受。</td>
+            </tr>
+            <tr>
+              <td>SSIM</td>
+              <td>衡量预测结构与真实结构的相似程度，更贴近用户对地下结构形态的关注。</td>
+            </tr>
+            <tr>
+              <td>推理耗时</td>
+              <td>衡量工具在交互使用中的效率，决定用户能否快速试验不同样本或模型版本。</td>
+            </tr>
+            <tr>
+              <td>报告生成时间</td>
+              <td>衡量从模型结果到可交付材料的效率，减少重复截图、制表和整理工作。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="mvp" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">MVP 版本设计</div>
+            <h2>先验证用户能否快速理解和评估 AI 反演结果</h2>
+          </div>
+        </div>
+        <div class="split">
+          <div class="mvp-box">
+            <h3>MVP 功能范围</h3>
+            <ul class="mvp-list">
+              <li>数据上传与格式检查</li>
+              <li>模型版本选择</li>
+              <li>单样本推理</li>
+              <li>三联图结果展示</li>
+              <li>指标自动计算</li>
+              <li>结果报告导出</li>
+            </ul>
+          </div>
+          <div class="mvp-goal">
+            <p>先验证“AI 反演结果能否被用户快速理解和评估”，而不是一开始做复杂平台。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">后续迭代方向</div>
+            <h2>从静态展示到 AI + 物理约束闭环</h2>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="milestone">
+            <div class="dot">V1.0</div>
+            <div class="milestone-card">
+              <h3>基础可用</h3>
+              <p>静态样本展示、模型推理、三联图、指标输出。</p>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="dot">V1.5</div>
+            <div class="milestone-card">
+              <h3>效率增强</h3>
+              <p>支持批量样本、多模型对比、报告导出。</p>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="dot">V2.0</div>
+            <div class="milestone-card">
+              <h3>场景适配</h3>
+              <p>支持实际地震数据适配、模型版本管理、专家标注反馈。</p>
+            </div>
+          </div>
+          <div class="milestone">
+            <div class="dot">V3.0</div>
+            <div class="milestone-card">
+              <h3>闭环优化</h3>
+              <p>接入 TF+FWI 物理约束模块，形成“AI 初始预测 + 物理反演优化”的闭环。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="value" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">产品价值</div>
+            <h2>体现垂直场景理解与 AI 产品化拆解能力</h2>
+          </div>
+        </div>
+        <div class="value-grid">
+          <div class="card">
+            <div class="icon-box">用</div>
+            <h3>对用户</h3>
+            <p>减少重复绘图和指标整理，提高反演结果分析效率，让专业判断有更清晰的材料支撑。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">队</div>
+            <h3>对团队</h3>
+            <p>统一数据、模型、结果和指标管理方式，降低实验复盘和多人协作成本。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">落</div>
+            <h3>对 AI 落地</h3>
+            <p>将算法实验从 Python 脚本转化为可交互、可评估、可复用的产品工具。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="prd" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">PRD 文档</div>
+            <h2>AI 地震速度反演辅助分析平台 PRD</h2>
+          </div>
+          <p>这份 PRD 聚焦 MVP 阶段，目标是把 AI 地震反演算法项目拆解成可执行、可验收的产品需求。</p>
+        </div>
+
+        <div class="prd-meta">
+          <div class="prd-meta-item">
+            <span>文档名称</span>
+            <strong>AI 地震速度反演辅助分析平台 PRD</strong>
+          </div>
+          <div class="prd-meta-item">
+            <span>版本</span>
+            <strong>V1.0</strong>
+          </div>
+          <div class="prd-meta-item">
+            <span>产品阶段</span>
+            <strong>MVP 方案</strong>
+          </div>
+          <div class="prd-meta-item">
+            <span>文档目的</span>
+            <strong>说明背景、用户、需求、流程和验收标准</strong>
+          </div>
+        </div>
+
+        <div class="mvp-box">
+          <h3>产品背景</h3>
+          <p>
+            在地震速度建模和地下结构解释中，速度模型是后续成像与解释的重要基础。传统全波形反演方法通常存在计算成本高、对初始模型敏感、参数调整复杂、结果整理繁琐等问题。深度学习方法可以从地震记录中预测地下速度模型，为初步速度建模提供辅助方案。但在实际使用中，算法结果往往以脚本、图片和指标文件分散保存，用户需要手动整理 GT、Prediction、Error 图和评价指标，影响分析效率。因此，本产品希望将 AI 地震反演模型封装为一个辅助分析平台，帮助用户完成数据上传、模型推理、结果可视化、指标评估和报告导出。
+          </p>
+        </div>
+
+        <div class="positioning" style="margin-top:18px;">
+          <div class="callout">
+            <strong>面向 MVP 的辅助分析工具</strong>
+            <span>不定位为完全替代专家判断的自动解释系统，而是帮助用户更高效地完成 AI 反演结果的生成、展示、评估和对比。</span>
+          </div>
+          <div class="value-list">
+            <div class="value-item">
+              <h3>产品名称</h3>
+              <p>AI 地震速度反演辅助分析平台</p>
+            </div>
+            <div class="value-item">
+              <h3>产品定位</h3>
+              <p>面向地球物理速度建模场景的 AI 辅助分析工具。</p>
+            </div>
+            <div class="value-item">
+              <h3>核心价值</h3>
+              <p>降低结果整理成本，提高可视化分析效率，支持多模型对比，帮助用户理解模型输出和能力边界。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">目标用户</div>
+            <h2>PRD 用户范围</h2>
+          </div>
+        </div>
+        <table class="meaning-table">
+          <thead>
+            <tr>
+              <th>用户类型</th>
+              <th>主要需求</th>
+              <th>使用频率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>地球物理研究人员</td>
+              <td>验证 AI 反演模型效果，生成结果图和指标。</td>
+              <td>高</td>
+            </tr>
+            <tr>
+              <td>高校/科研团队学生</td>
+              <td>整理实验结果，用于论文、组会、汇报。</td>
+              <td>高</td>
+            </tr>
+            <tr>
+              <td>地震资料解释人员</td>
+              <td>辅助判断速度结构和异常区域。</td>
+              <td>中</td>
+            </tr>
+            <tr>
+              <td>资源勘查技术人员</td>
+              <td>快速获取初步速度模型参考。</td>
+              <td>中</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">用户痛点</div>
+            <h2>痛点与产品响应</h2>
+          </div>
+        </div>
+        <table class="meaning-table">
+          <thead>
+            <tr>
+              <th>痛点</th>
+              <th>表现</th>
+              <th>产品响应</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>结果分散</td>
+              <td>数据、模型输出、误差图、指标文件分散保存。</td>
+              <td>平台统一管理样本、模型和结果。</td>
+            </tr>
+            <tr>
+              <td>手动绘图麻烦</td>
+              <td>需要运行脚本生成 GT / Prediction / Error 图。</td>
+              <td>自动生成三联图。</td>
+            </tr>
+            <tr>
+              <td>指标对比不直观</td>
+              <td>不同模型结果需要手动整理表格。</td>
+              <td>自动输出指标卡片和对比表。</td>
+            </tr>
+            <tr>
+              <td>色标不统一</td>
+              <td>不同图像显示范围不同，容易误判效果。</td>
+              <td>GT 和 Prediction 使用统一色标。</td>
+            </tr>
+            <tr>
+              <td>报告整理耗时</td>
+              <td>组会、论文、专利材料需要重复截图和排版。</td>
+              <td>一键导出结果报告。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">MVP 范围</div>
+            <h2>先验证一次分析闭环是否顺畅</h2>
+          </div>
+        </div>
+        <div class="split">
+          <div class="mvp-box">
+            <h3>MVP 目标</h3>
+            <p>验证用户是否能通过平台快速完成一次 AI 地震反演结果的查看、评估和导出。</p>
+            <h3 style="margin-top:18px;">MVP 包含</h3>
+            <ul class="mvp-list">
+              <li>数据上传与格式检查</li>
+              <li>模型版本选择</li>
+              <li>单样本模型推理</li>
+              <li>GT / Prediction / Error 三联图展示</li>
+              <li>MAE / RMSE / SSIM / 推理耗时展示</li>
+              <li>结果报告导出</li>
+            </ul>
+          </div>
+          <div class="mvp-box">
+            <h3>MVP 暂不包含</h3>
+            <ul class="mvp-list">
+              <li>用户登录与权限系统</li>
+              <li>大规模数据管理</li>
+              <li>在线模型训练</li>
+              <li>云端任务队列</li>
+              <li>专家标注系统</li>
+              <li>商业化部署</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">核心功能需求</div>
+            <h2>面向研发、设计、测试和算法同学的需求拆解</h2>
+          </div>
+        </div>
+        <div class="requirement-grid">
+          <div class="requirement-card">
+            <h3>1. 数据上传与格式检查</h3>
+            <dl>
+              <div><dt>功能目标：</dt><dd>用户上传地震记录和可选真实速度模型。</dd></div>
+              <div><dt>输入：</dt><dd>地震数据文件、样本编号、模型标签。</dd></div>
+              <div><dt>输出：</dt><dd>上传成功状态、数据维度、基础预览。</dd></div>
+              <div><dt>异常情况：</dt><dd>文件格式错误、维度不匹配、文件为空。</dd></div>
+              <div><dt>提示文案：</dt><dd>文件格式不支持，请上传 .npy 或 .mat 格式数据。</dd></div>
+            </dl>
+          </div>
+          <div class="requirement-card">
+            <h3>2. 模型版本选择</h3>
+            <dl>
+              <div><dt>功能目标：</dt><dd>用户选择用于推理的模型版本。</dd></div>
+              <div><dt>可选模型：</dt><dd>CNN baseline、Transformer、TF+FWI。</dd></div>
+              <div><dt>展示信息：</dt><dd>模型名称、训练数据集、版本号、说明。</dd></div>
+              <div><dt>输出：</dt><dd>当前选择的模型版本。</dd></div>
+              <div><dt>补充说明：</dt><dd>TF+FWI 指 AI 初始预测结果与传统物理反演方法结合，用于后续精细优化。</dd></div>
+            </dl>
+          </div>
+          <div class="requirement-card">
+            <h3>3. 模型推理</h3>
+            <dl>
+              <div><dt>功能目标：</dt><dd>根据用户选择的数据和模型生成预测速度模型。</dd></div>
+              <div><dt>输入：</dt><dd>预处理后的地震记录、模型版本。</dd></div>
+              <div><dt>输出：</dt><dd>预测速度模型、推理耗时、推理状态。</dd></div>
+              <div><dt>状态：</dt><dd>等待中、推理中、推理完成、推理失败。</dd></div>
+              <div><dt>异常处理：</dt><dd>推理失败时显示失败原因，并支持重新运行。</dd></div>
+            </dl>
+          </div>
+          <div class="requirement-card">
+            <h3>4. 结果可视化</h3>
+            <dl>
+              <div><dt>功能目标：</dt><dd>展示真实模型、预测模型和误差图。</dd></div>
+              <div><dt>展示内容：</dt><dd>GT、Prediction、Error。</dd></div>
+              <div><dt>色标要求：</dt><dd>GT 与 Prediction 使用统一色标。</dd></div>
+              <div><dt>Error 图：</dt><dd>单独展示误差强弱。</dd></div>
+              <div><dt>用户价值：</dt><dd>避免因显示尺度不同造成模型效果误判。</dd></div>
+            </dl>
+          </div>
+          <div class="requirement-card">
+            <h3>5. 指标评估</h3>
+            <dl>
+              <div><dt>MAE：</dt><dd>平均绝对误差，衡量整体速度误差。</dd></div>
+              <div><dt>RMSE：</dt><dd>均方根误差，对较大误差更敏感。</dd></div>
+              <div><dt>SSIM：</dt><dd>结构相似性，判断结构恢复效果。</dd></div>
+              <div><dt>推理耗时：</dt><dd>单样本推理时间，衡量交互效率。</dd></div>
+              <div><dt>报告生成时间：</dt><dd>导出报告耗时，衡量结果交付效率。</dd></div>
+              <div><dt>说明：</dt><dd>MVP 阶段指标主要用于辅助用户快速判断模型结果，不作为唯一专业解释依据。</dd></div>
+            </dl>
+          </div>
+          <div class="requirement-card">
+            <h3>6. 报告导出</h3>
+            <dl>
+              <div><dt>功能目标：</dt><dd>用户导出当前样本的分析结果。</dd></div>
+              <div><dt>导出内容：</dt><dd>三联图、指标表、模型版本、样本编号、简要说明。</dd></div>
+              <div><dt>导出格式：</dt><dd>PDF 或 PNG。</dd></div>
+              <div><dt>报告生成时间：</dt><dd>导出报告耗时，衡量结果交付效率。</dd></div>
+              <div><dt>用户价值：</dt><dd>便于组会汇报、论文插图、项目复盘和面试展示。</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">核心页面设计</div>
+            <h2>4 个页面支撑 MVP 主流程</h2>
+          </div>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <div class="icon-box">页</div>
+            <h3>首页 / 项目概览页</h3>
+            <p>产品名称、产品定位、核心流程入口、最近分析记录、开始分析按钮。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">数</div>
+            <h3>数据上传页</h3>
+            <p>上传区域、格式说明、样本编号输入、数据维度预览、错误提示、下一步按钮。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">推</div>
+            <h3>模型推理页</h3>
+            <p>模型选择卡片、模型版本说明、开始推理按钮、推理进度状态、失败重试入口。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">析</div>
+            <h3>结果分析页</h3>
+            <p>三联图、指标卡片、模型版本信息、导出报告按钮、多模型对比入口。</p>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">用户流程图</div>
+            <h2>从进入平台到导出报告</h2>
+          </div>
+        </div>
+        <div class="flow" aria-label="PRD 用户流程图">
+          <div class="flow-step">
+            <strong>进入平台</strong>
+            <span>查看项目概览与开始分析入口。</span>
+          </div>
+          <div class="flow-step">
+            <strong>上传地震数据</strong>
+            <span>提交数据文件和样本编号。</span>
+          </div>
+          <div class="flow-step">
+            <strong>系统格式校验</strong>
+            <span>检查格式、维度和上传状态。</span>
+          </div>
+          <div class="flow-step">
+            <strong>选择模型版本</strong>
+            <span>查看模型说明并确认版本。</span>
+          </div>
+          <div class="flow-step">
+            <strong>点击开始推理</strong>
+            <span>进入等待中、推理中等状态。</span>
+          </div>
+          <div class="flow-step">
+            <strong>生成预测速度模型</strong>
+            <span>返回预测结果和推理耗时。</span>
+          </div>
+          <div class="flow-step">
+            <strong>展示三联图</strong>
+            <span>查看 GT / Prediction / Error。</span>
+          </div>
+          <div class="flow-step">
+            <strong>输出评估指标</strong>
+            <span>展示 MAE / RMSE / SSIM / 推理耗时。</span>
+          </div>
+          <div class="flow-step">
+            <strong>导出报告</strong>
+            <span>生成包含图表和指标的结果文件。</span>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">验收标准</div>
+            <h2>用于 MVP 验收的检查项</h2>
+          </div>
+        </div>
+        <table class="meaning-table">
+          <thead>
+            <tr>
+              <th>验收项</th>
+              <th>验收标准</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>数据上传</td>
+              <td>支持上传指定格式文件，错误格式能给出提示。</td>
+            </tr>
+            <tr>
+              <td>格式校验</td>
+              <td>能展示数据维度、样本编号和上传状态。</td>
+            </tr>
+            <tr>
+              <td>模型选择</td>
+              <td>用户能选择不同模型版本，并查看模型说明。</td>
+            </tr>
+            <tr>
+              <td>模型推理</td>
+              <td>点击推理后能返回预测速度模型和推理耗时。</td>
+            </tr>
+            <tr>
+              <td>三联图展示</td>
+              <td>GT 和 Prediction 色标一致，Error 图单独显示。</td>
+            </tr>
+            <tr>
+              <td>指标输出</td>
+              <td>能展示 MAE、RMSE、SSIM、推理耗时。</td>
+            </tr>
+            <tr>
+              <td>报告导出</td>
+              <td>能导出包含三联图和指标表的结果文件。</td>
+            </tr>
+            <tr>
+              <td>异常提示</td>
+              <td>上传失败、推理失败时有明确提示文案。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="portfolio-note">
+          <strong>作品集声明：</strong>本 PRD 为基于个人 AI 地震反演项目经历整理的 MVP 产品需求方案，用于展示 AI 产品需求拆解能力，不代表已上线商业产品。
+        </div>
+      </div>
+    </section>
+
+    <section id="pitch" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">面试讲述区</div>
+            <h2>1 分钟项目介绍话术</h2>
+          </div>
+        </div>
+        <div class="script-box">
+          <p>
+            这个作品集是基于我之前做过的 AI 地震反演项目整理出来的。我没有把它只当成一个算法实验，而是尝试从产品角度思考：谁会用、解决什么问题、输入输出是什么、结果如何评估、功能模块怎么设计。
+            <br><br>
+            所以我把它设计成一个 AI 地震速度反演辅助分析平台，包括数据上传、模型推理、结果可视化、指标评估和多模型对比几个模块。这个产品的定位不是替代地球物理专家，而是帮助用户更高效地完成初步速度建模和结果分析。
+            <br><br>
+            通过这个作品集，我希望体现自己对 AI 产品从数据、模型、评估到用户使用流程的理解，也体现我在地质工程/地球物理和 AI 交叉方向的背景。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="compete" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">补充项目</div>
+            <h2>大模型产品在科研学习场景中的竞品分析</h2>
+          </div>
+          <p>这个补充项目用于展示我对通用 AI 产品的理解：不仅关注模型能力，也关注用户任务、产品体验和可落地的功能机会。</p>
+        </div>
+
+        <div class="mvp-box" style="margin-bottom:18px;">
+          <h3>分析背景</h3>
+          <p>
+            随着大模型产品进入学习、科研和办公场景，用户不再只关注“模型是否会聊天”，而是更关注它能否帮助完成具体任务，例如文献理解、论文总结、代码调试、公式解释、资料整理和报告生成。本分析从研究生/科研用户视角出发，对 ChatGPT、DeepSeek、豆包、Kimi、通义千问等产品进行对比，重点关注它们在科研学习场景中的功能定位、使用体验和产品机会。
+          </p>
+        </div>
+
+        <div class="section-head" style="margin-top:34px;">
+          <div>
+            <div class="eyebrow">目标用户</div>
+            <h2>从科研学习任务出发理解用户需求</h2>
+          </div>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <div class="icon-box">学</div>
+            <h3>研究生/本科生</h3>
+            <p>文献阅读、课程学习、论文润色、代码解释。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">研</div>
+            <h3>科研人员</h3>
+            <p>长文档总结、资料检索、实验方案整理。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">码</div>
+            <h3>开发/算法学习者</h3>
+            <p>代码 Debug、模型原理解释、实验复现。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">问</div>
+            <h3>普通学习用户</h3>
+            <p>快速问答、知识总结、表达润色。</p>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">竞品横向对比</div>
+            <h2>不同产品适合不同科研学习场景</h2>
+          </div>
+          <p>这里不做“谁最强”的判断，而是从定位、优势和可能局限看产品适配场景。</p>
+        </div>
+        <table class="meaning-table">
+          <thead>
+            <tr>
+              <th>产品</th>
+              <th>产品定位</th>
+              <th>科研学习优势</th>
+              <th>可能局限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ChatGPT</td>
+              <td>综合型 AI 助手</td>
+              <td>综合能力强，适合复杂任务拆解、文档处理、写作润色、代码解释。</td>
+              <td>高级功能通常有使用门槛或成本。</td>
+            </tr>
+            <tr>
+              <td>DeepSeek</td>
+              <td>推理/代码/学习助手</td>
+              <td>中文推理、数学、代码、学习辅导场景吸引力强。</td>
+              <td>产品生态和多模态体验仍需持续完善。</td>
+            </tr>
+            <tr>
+              <td>豆包</td>
+              <td>大众化 AI 助手</td>
+              <td>使用门槛低，适合移动端轻量问答、内容生成和日常学习。</td>
+              <td>专业科研深度和复杂任务稳定性需要验证。</td>
+            </tr>
+            <tr>
+              <td>Kimi</td>
+              <td>长文档/资料阅读助手</td>
+              <td>长文档阅读、PDF 总结、资料整理场景突出。</td>
+              <td>在复杂推理和代码场景中不一定是首选。</td>
+            </tr>
+            <tr>
+              <td>通义千问/Qwen</td>
+              <td>阿里生态 AI 助手</td>
+              <td>文档处理、多模态、办公和生态连接能力较强。</td>
+              <td>独立产品心智可能不如头部聊天助手明显。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">任务链路</div>
+            <h2>科研学习任务链路</h2>
+          </div>
+        </div>
+        <div class="flow" aria-label="科研学习任务链路">
+          <div class="flow-step">
+            <strong>资料获取</strong>
+            <span>收集论文、课程资料、代码仓库和实验说明。</span>
+          </div>
+          <div class="flow-step">
+            <strong>文献/论文阅读</strong>
+            <span>理解摘要、方法、实验设置和结论。</span>
+          </div>
+          <div class="flow-step">
+            <strong>重点内容理解</strong>
+            <span>提炼关键概念、方法流程和创新点。</span>
+          </div>
+          <div class="flow-step">
+            <strong>公式/代码解释</strong>
+            <span>拆解公式含义和代码逻辑。</span>
+          </div>
+          <div class="flow-step">
+            <strong>实验复现与 Debug</strong>
+            <span>定位环境、依赖、运行命令和报错原因。</span>
+          </div>
+          <div class="flow-step">
+            <strong>结果整理</strong>
+            <span>归纳图表、指标、结论和待验证问题。</span>
+          </div>
+          <div class="flow-step">
+            <strong>报告/PPT/论文表达</strong>
+            <span>形成汇报结构、文案和面试表达材料。</span>
+          </div>
+        </div>
+
+        <table class="meaning-table" style="margin-top:18px;">
+          <thead>
+            <tr>
+              <th>环节</th>
+              <th>用户痛点</th>
+              <th>AI 产品机会</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>文献阅读</td>
+              <td>论文长、术语多、英文理解慢。</td>
+              <td>PDF 总结、章节解释、术语翻译。</td>
+            </tr>
+            <tr>
+              <td>公式理解</td>
+              <td>推导过程不清楚。</td>
+              <td>分步骤解释、结合例子说明。</td>
+            </tr>
+            <tr>
+              <td>代码复现</td>
+              <td>环境报错、代码看不懂。</td>
+              <td>Debug、解释代码逻辑、生成运行命令。</td>
+            </tr>
+            <tr>
+              <td>实验整理</td>
+              <td>图表、指标、结论分散。</td>
+              <td>自动生成实验总结和对比表。</td>
+            </tr>
+            <tr>
+              <td>汇报表达</td>
+              <td>不知道怎么讲清楚项目。</td>
+              <td>生成汇报大纲、面试话术、PPT 文案。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">产品机会点</div>
+            <h2>从问答能力走向科研学习工作流</h2>
+          </div>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <div class="icon-box">模</div>
+            <h3>科研学习任务模板化</h3>
+            <p>围绕文献阅读、代码 Debug、论文润色、PPT 汇报、实验复盘等任务提供模板，降低使用门槛。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">长</div>
+            <h3>长文档 + 结构化输出</h3>
+            <p>不仅能读长文档，还要能输出章节总结、方法流程、公式解释、实验结论和待办清单。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">信</div>
+            <h3>可信度提示</h3>
+            <p>科研场景对准确性要求较高，需要区分“来自原文的内容”和“模型推理/总结的内容”，提醒用户核对关键结论。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">流</div>
+            <h3>从问答走向工作流</h3>
+            <p>从单轮问答升级为“文献导入—重点提取—实验复现—结果整理—汇报生成”的工作流。</p>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:48px;">
+          <div>
+            <div class="eyebrow">面试总结话术</div>
+            <h2>从任务链路看大模型产品机会</h2>
+          </div>
+        </div>
+        <div class="script-box">
+          <p>
+            我做这个大模型产品竞品分析时，没有简单比较哪个模型更强，而是从科研学习用户的任务链路出发，看用户在文献阅读、公式理解、代码复现、实验整理和汇报表达中分别遇到什么问题。
+            <br><br>
+            我的理解是，大模型产品的核心竞争不只在模型能力，也在场景理解和产品体验。比如 ChatGPT 更偏综合能力和复杂任务处理，Kimi 在长文档阅读场景有优势，DeepSeek 对中文推理、代码和学习场景有吸引力，豆包更偏大众化低门槛使用，通义千问则更适合和办公、多模态、阿里生态结合。
+            <br><br>
+            如果我做 AI 产品实习，我会更关注用户在哪个环节卡住，再反推产品功能，比如任务模板、长文档结构化总结、可信度提示和科研工作流。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="reveal">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">岗位匹配</div>
+            <h2>对应 AI 产品经理能力</h2>
+          </div>
+          <p>这个作品集重点展示我如何理解垂直场景中的 AI 项目，并把算法实验拆解成用户可理解、可评估的产品方案。</p>
+        </div>
+        <div class="card-grid feature-grid">
+          <div class="card">
+            <div class="icon-box">场</div>
+            <h3>用户场景分析</h3>
+            <p>能识别目标用户、使用场景和核心痛点。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">需</div>
+            <h3>需求拆解</h3>
+            <p>能把算法实验拆成产品功能模块。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">模</div>
+            <h3>AI 模型理解</h3>
+            <p>能理解模型输入、输出、能力边界和评估方式。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">指</div>
+            <h3>指标设计</h3>
+            <p>能从 MAE、RMSE、SSIM、耗时等角度评估结果。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">版</div>
+            <h3>MVP 规划</h3>
+            <p>能明确第一版产品应该验证什么。</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">跨</div>
+            <h3>跨学科沟通</h3>
+            <p>具备地质工程/地球物理与 AI 项目的交叉背景。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="container">
+    <div class="portfolio-note">
+      <strong>作品集说明：</strong>本页面为基于个人 AI 地震反演项目经历整理的产品方案作品集，用于展示 AI 产品思维与项目拆解能力，不代表已上线商业产品。
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">AI 地震速度反演辅助分析平台产品方案 · AI 产品经理实习作品集</div>
+  </footer>
+
+  <button class="back-top" type="button" aria-label="返回顶部">↑</button>
+
+  <script>
+    // Scroll reveal, active navigation, and back-to-top behavior.
+    const revealItems = document.querySelectorAll(".reveal");
+    const navLinks = document.querySelectorAll(".nav-links a");
+    const backTop = document.querySelector(".back-top");
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+
+    revealItems.forEach((item) => revealObserver.observe(item));
+
+    const sections = Array.from(navLinks)
+      .map((link) => document.querySelector(link.getAttribute("href")))
+      .filter(Boolean);
+
+    const setActiveLink = () => {
+      const scrollPos = window.scrollY + 150;
+      let currentId = "";
+
+      sections.forEach((section) => {
+        if (section.offsetTop <= scrollPos) {
+          currentId = section.id;
+        }
+      });
+
+      navLinks.forEach((link) => {
+        const isActive = link.getAttribute("href") === "#" + currentId;
+        link.classList.toggle("active", isActive);
+      });
+
+      backTop.classList.toggle("show", window.scrollY > 520);
+    };
+
+    window.addEventListener("scroll", setActiveLink, { passive: true });
+    window.addEventListener("load", setActiveLink);
+
+    backTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
